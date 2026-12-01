@@ -1,16 +1,9 @@
 import { Suspense } from "react";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth/session";
-import type { ContractStage } from "@/app/generated/prisma/client";
+import { STAGE_LABEL } from "@/lib/contracts/stages";
 import { NewContractForm } from "./new-contract-form";
-
-// What people see for each stage.
-const STAGE_LABEL: Record<ContractStage, string> = {
-  INTAKE: "Intake",
-  AI_REVIEW: "AI review",
-  HUMAN_REVIEW: "Human review",
-  APPROVED: "Approved",
-};
+import { MoveStageForm } from "./move-stage-form";
 
 export default function ContractsPage() {
   return (
@@ -63,7 +56,12 @@ async function ContractList() {
                   })}
                 </span>
               </div>
-              <span className="rounded border px-2 py-1 text-sm">{STAGE_LABEL[contract.stage]}</span>
+              <div className="flex flex-col items-end gap-2">
+                <span className="rounded border px-2 py-1 text-sm">{STAGE_LABEL[contract.stage]}</span>
+                {me.role !== "VIEWER" && (
+                  <MoveStageForm key={contract.stage} contractId={contract.id} stage={contract.stage} />
+                )}
+              </div>
             </li>
           ))}
         </ul>
